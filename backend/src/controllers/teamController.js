@@ -648,7 +648,7 @@ const getMyFixtures = async (req, res) => {
 //Recent results
 const getMyResults = async (req, res) => {
     try {
-        //Find the teams belonging to the Logged-in user
+        // 1. Find all teams the logged-in user belongs to
         const memberships = await prisma.teamMember.findMany({
             where: {
                 userId: req.user.id,
@@ -657,9 +657,84 @@ const getMyResults = async (req, res) => {
                 teamId: true,
             },
         });
-        //CONTINUE HERE TOMMOROW 
+
+        // 2. Extract the team IDs
+        const teamIds = memberships.map((membership) => membership.teamId);
+
+        // 3. If the user isn't in any teams, return an empty results array
+        if (teamIds.length === 0) {
+            return res.status(200).json({
+                status: "success",
+                data: {
+                    results: [],
+                },
+            });
+        }
+
+        // 4. Find all finished matches involving the user's teams
+        const results = await prisma.match.findMany({
+            where: {
+                OR: [
+                    {
+                        homeTeamId: {
+                            in: teamIds,
+                        },
+                    },
+                    {
+                        awayTeamId: {
+                            in: teamIds,
+                        },
+                    },
+                ],
+                status: "FINISHED",
+            },
+            include: {
+                homeTeam: {
+                    select: {
+                        id: true,
+                        name: true,
+                    },
+                },
+                awayTeam: {
+                    select: {
+                        id: true,
+                        name: true,
+                    },
+                },
+                league: {
+                    select: {
+                        id: true,
+                        name: true,
+                        season: true,
+                    },
+                },
+            },
+            orderBy: {
+                matchDate: "desc",
+            },
+        });
+
+        // 5. Debugging logs
+        console.log("Results retrieved:", results.length);
+        console.log("Sending results response...");
+
+        // 6. Return the results
+        return res.status(200).json({
+            status: "success",
+            data: {
+                results,
+            },
+        });
+
+    } catch (error) {
+        console.error("Error fetching player results:", error);
+
+        return res.status(500).json({
+            status: "error",
+            message: "Internal server error",
+        });
     }
-}
+};
 
 export {
           createTeam, 
@@ -671,5 +746,6 @@ export {
           getPlayerStats,
           recordPlayerMatchStatistic,
           getMyTeams,
-          getMyFixtures
+          getMyFixtures,
+          getMyResults
         };

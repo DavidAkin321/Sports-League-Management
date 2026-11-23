@@ -8,7 +8,8 @@ import {addPlayerToTeam,
         getPlayerStats,
         getMyTeams, 
         recordPlayerMatchStatistic,
-        getMyFixtures} from '../controllers/teamController.js';
+        getMyFixtures,
+        getMyResults} from '../controllers/teamController.js';
 import { authMiddleware } from '../middleware/authMiddleware.js';
 import { coachOrAdmin } from '../middleware/roleMiddleware.js';
 import { validateRequest } from "../middleware/validateRequest.js";
@@ -45,6 +46,11 @@ router.get(
 router.get(
     "/my-fixtures",
     getMyFixtures
+);
+
+router.get(
+    "/my-results",
+    getMyResults
 );
 
 router.get(
