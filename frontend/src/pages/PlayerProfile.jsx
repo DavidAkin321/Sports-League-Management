@@ -1,15 +1,43 @@
-
-import { User, Mail, Phone, Shield, CalendarDays } from "lucide-react";
+import { User, Mail, Shield, CalendarDays, Users } from "lucide-react";
+import { useEffect, useState } from "react";
+import { useAuth } from "../context/AuthContext";
+import api from "../services/api";
 
 function PlayerProfile() {
-  const player = {
-    name: "David Akintomide",
-    email: "player@example.com",
-    phone: "+353 85 000 0000",
-    team: "FC United",
-    position: "Forward",
-    joined: "September 2026"
-  };
+  const { user } = useAuth();
+
+  const [teams, setTeams] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    const fetchTeams = async () => {
+      try {
+        const response = await api.get("/team/my-teams");
+        setTeams(response.data.data.teams);
+      } catch (error) {
+        console.error("Error fetching profile teams:", error);
+        setError("Unable to load your team information.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchTeams();
+  }, []);
+
+  // Format the user's role for display
+  const formattedRole = user?.role
+    ? user.role.charAt(0) + user.role.slice(1).toLowerCase()
+    : "Member";
+
+  // Format the account creation date if available
+  const joinedDate = user?.createdAt
+    ? new Date(user.createdAt).toLocaleDateString("en-IE", {
+        month: "long",
+        year: "numeric",
+      })
+    : "Not available";
 
   return (
     <div className="player-profile">
@@ -23,9 +51,17 @@ function PlayerProfile() {
           <User size={40} />
         </div>
 
-        <h2>{player.name}</h2>
-        <p className="profile-position">{player.position}</p>
-        <span className="profile-team">{player.team}</span>
+        <h2>{user?.name || "User"}</h2>
+
+        <p className="profile-position">{formattedRole}</p>
+
+        <span className="profile-team">
+          {loading
+            ? "Loading teams..."
+            : teams.length > 0
+              ? teams.map((team) => team.name).join(", ")
+              : "No teams assigned"}
+        </span>
       </div>
 
       <div className="profile-details">
@@ -35,25 +71,28 @@ function PlayerProfile() {
           <Mail size={19} />
           <div>
             <span>Email address</span>
-            <p>{player.email}</p>
+            <p>{user?.email || "Not available"}</p>
           </div>
         </div>
 
         <div className="profile-detail">
           <Shield size={19} />
           <div>
-            <span>Team</span>
-            <p>{player.team}</p>
+            <span>Account role</span>
+            <p>{formattedRole}</p>
           </div>
         </div>
+
 
         <div className="profile-detail">
           <CalendarDays size={19} />
           <div>
             <span>Joined</span>
-            <p>{player.joined}</p>
+            <p>{joinedDate}</p>
           </div>
         </div>
+
+        {error && <p>{error}</p>}
       </div>
     </div>
   );
