@@ -1,4 +1,3 @@
-
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
 :root {
@@ -424,17 +423,86 @@ a {
 
 /* League standings */
 
+/* League standings */
+
 .league-standings {
   margin-top: 35px;
 }
+
+.standings-page .league-standings {
+  margin-top: 25px;
+}
+
+.standings-page .section-heading {
+  display: none;
+}
+
+.standings-page .league-standings {
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  padding: 25px;
+}
+
+.league-standings .section-heading {
+  margin-bottom: 22px;
+}
+
+/* League selector */
+
+.league-selector {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 20px;
+  padding: 16px 18px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+}
+
+.league-selector label {
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.league-selector select {
+  min-width: 220px;
+  padding: 10px 35px 10px 13px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.league-selector select:hover,
+.league-selector select:focus {
+  border-color: var(--accent);
+}
+
+.league-selector select option {
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+
+/* Standings table container */
 
 .standings-table-wrapper {
   width: 100%;
   overflow-x: auto;
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-radius: 14px;
+  border-radius: 12px;
 }
+
+/* Table */
 
 .standings-table {
   width: 100%;
@@ -451,15 +519,21 @@ a {
 }
 
 .standings-table th {
+  background: var(--bg-secondary);
   color: var(--text-secondary);
   font-size: 11px;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  font-weight: 600;
+  letter-spacing: 0.7px;
+  font-weight: 700;
 }
 
 .standings-table td {
   color: var(--text-secondary);
+  transition: background 0.2s ease;
+}
+
+.standings-table tbody tr {
+  transition: background 0.2s ease;
 }
 
 .standings-table tbody tr:last-child td {
@@ -470,21 +544,82 @@ a {
   background: rgba(139, 92, 246, 0.06);
 }
 
+/* Position column */
+
+.standings-table td:first-child {
+  width: 65px;
+  color: var(--text-secondary);
+  font-weight: 700;
+}
+
+/* Team name */
+
+.standings-team-name {
+  color: var(--text-primary) !important;
+  font-weight: 600;
+}
+
+/* Current user's team */
+
 .standings-table .current-team {
   background: rgba(139, 92, 246, 0.10);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 .standings-table .current-team td {
   color: var(--text-primary);
 }
 
-.standings-team-name {
-  font-weight: 600;
+.standings-table .current-team .standings-team-name {
+  color: #c4b5fd !important;
 }
+
+/* Points */
 
 .standings-points {
   color: #a78bfa !important;
-  font-weight: 700;
+  font-weight: 800;
+}
+
+/* Full standings page */
+
+.full-standings .standings-table th,
+.full-standings .standings-table td {
+  padding: 19px 22px;
+}
+
+.full-standings .standings-table th:last-child,
+.full-standings .standings-table td:last-child {
+  text-align: center;
+}
+
+/* Responsive standings */
+
+@media (max-width: 700px) {
+  .standings-page .league-standings {
+    padding: 15px;
+  }
+
+  .league-selector {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .league-selector select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .standings-table th,
+  .standings-table td {
+    padding: 14px 15px;
+    font-size: 12px;
+  }
+
+  .full-standings .standings-table th,
+  .full-standings .standings-table td {
+    padding: 15px;
+  }
 }
 
 /* Player performance */
@@ -1026,4 +1161,57 @@ a {
   margin-top: 5px;
   color: var(--text-secondary);
   font-size: 12px;
+}
+
+/* Top Scorers */
+
+.top-scorers-section {
+  margin-top: 25px;
+}
+
+.top-scorers-section .standings-table tbody tr {
+  transition: background 0.2s ease;
+}
+
+/* Highlight the top three players */
+
+.top-scorers-section .standings-table tbody tr:nth-child(1) td:first-child {
+  color: #fbbf24;
+  font-weight: 800;
+}
+
+.top-scorers-section .standings-table tbody tr:nth-child(2) td:first-child {
+  color: #cbd5e1;
+  font-weight: 800;
+}
+
+.top-scorers-section .standings-table tbody tr:nth-child(3) td:first-child {
+  color: #cd7f32;
+  font-weight: 800;
+}
+
+/* Goals column */
+
+.top-scorers-section .standings-points {
+  color: #a78bfa !important;
+  font-weight: 800;
+  text-align: center;
+}
+
+/* Responsive layout */
+
+@media (max-width: 700px) {
+  .top-scorers-section .standings-table th,
+  .top-scorers-section .standings-table td {
+    padding: 14px 15px;
+  }
+}
+
+/* Top scorer ranking medals */
+
+.top-scorers-section .scorer-rank {
+  width: 75px;
+  font-size: 17px;
+  font-weight: 800;
+  text-align: center;
 }

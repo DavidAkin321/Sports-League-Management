@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import FixtureCard from "../components/FixtureCard";
 import api from "../services/api";
@@ -12,11 +11,25 @@ function Fixtures() {
   useEffect(() => {
     const fetchFixtures = async () => {
       try {
-        const response = await api.get("/team/my-fixtures");
+        const [fixturesResponse, resultsResponse] = await Promise.all([
+          api.get("/team/my-fixtures"),
+          api.get("/team/my-results"),
+        ]);
 
-        setFixtures(response.data.data.fixtures);
+        const upcomingFixtures =
+          fixturesResponse.data.data.fixtures;
+
+        const completedResults =
+          resultsResponse.data.data.results;
+
+        const allMatches = [
+          ...upcomingFixtures,
+          ...completedResults,
+        ];
+
+        setFixtures(allMatches);
       } catch (error) {
-        console.error("Failed to fetch fixtures:", error);
+        console.error("Failed to fetch matches:", error);
 
         setError(
           error.response?.data?.error ||
@@ -37,12 +50,16 @@ function Fixtures() {
         ? fixtures.filter(
             (fixture) => fixture.status === "SCHEDULED"
           )
-        : [];
+        : fixtures.filter(
+            (fixture) => fixture.status === "FINISHED"
+          );
 
   const formatFixture = (fixture) => ({
     id: fixture.id,
     homeTeam: fixture.homeTeam.name,
     awayTeam: fixture.awayTeam.name,
+    homeScore: fixture.homeScore,
+    awayScore: fixture.awayScore,
     date: new Date(fixture.matchDate).toLocaleDateString(
       "en-IE",
       {
@@ -61,14 +78,17 @@ function Fixtures() {
     ),
     competition: fixture.league.name,
     location: "Home",
-    status: "upcoming",
+    status:
+      fixture.status === "FINISHED"
+        ? "completed"
+        : "upcoming",
   });
 
   return (
     <div className="fixtures-page">
       <div className="page-heading">
         <h1>Fixtures</h1>
-        <p>View your team's scheduled matches.</p>
+        <p>View your team's scheduled matches and results.</p>
       </div>
 
       <div className="fixture-filters">
@@ -91,7 +111,9 @@ function Fixtures() {
         <p>
           {filter === "completed"
             ? "No completed matches available yet."
-            : "No upcoming fixtures found."}
+            : filter === "upcoming"
+              ? "No upcoming fixtures found."
+              : "No matches found."}
         </p>
       ) : (
         <div className="fixtures-list">
@@ -108,4 +130,3 @@ function Fixtures() {
 }
 
 export default Fixtures;
-

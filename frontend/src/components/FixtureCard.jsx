@@ -1,9 +1,10 @@
 import { CalendarDays, Clock, MapPin } from "lucide-react";
 
 function FixtureCard({ fixture }) {
+  const isCompleted = fixture.status === "completed";
+
   return (
     <div className="fixture-card">
-
       <div className="fixture-card-top">
         <div>
           <span className="fixture-date">
@@ -17,13 +18,12 @@ function FixtureCard({ fixture }) {
           </span>
         </div>
 
-        <span className={`fixture-status ${fixture.status ?? "upcoming"}`}>
-        {fixture.status === "completed" ? "Completed" : "Upcoming"}
+        <span className={`fixture-status ${fixture.status}`}>
+          {isCompleted ? "Completed" : "Upcoming"}
         </span>
       </div>
 
       <div className="fixture-teams">
-
         <div className="fixture-team">
           <div className="team-badge home-badge">
             {fixture.homeTeam.substring(0, 2).toUpperCase()}
@@ -31,7 +31,11 @@ function FixtureCard({ fixture }) {
           <h3>{fixture.homeTeam}</h3>
         </div>
 
-        <span className="fixture-vs">VS</span>
+        <span className="fixture-vs">
+          {isCompleted
+            ? `${fixture.homeScore} - ${fixture.awayScore}`
+            : "VS"}
+        </span>
 
         <div className="fixture-team">
           <div className="team-badge away-badge">
@@ -39,7 +43,6 @@ function FixtureCard({ fixture }) {
           </div>
           <h3>{fixture.awayTeam}</h3>
         </div>
-
       </div>
 
       <div className="fixture-card-bottom">
@@ -50,7 +53,6 @@ function FixtureCard({ fixture }) {
           {fixture.location}
         </span>
       </div>
-
     </div>
   );
 }

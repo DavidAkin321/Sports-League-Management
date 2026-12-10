@@ -1,4 +1,3 @@
-
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import DashboardLayout from "./layouts/DashboardLayout";
@@ -11,6 +10,7 @@ import Fixtures from "./pages/Fixtures";
 import Results from "./pages/Results";
 import Standings from "./pages/Standings";
 import Login from "./pages/Login";
+import TopScorers from "./pages/TopScorers";
 
 function App() {
   return (
@@ -29,6 +29,7 @@ function App() {
             <Route path="/fixtures" element={<Fixtures />} />
             <Route path="/results" element={<Results />} />
             <Route path="/standings" element={<Standings />} />
+            <Route path="/top-scorers" element={<TopScorers />} />
           </Route>
         </Route>
 

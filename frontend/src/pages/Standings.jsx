@@ -1,4 +1,3 @@
-
 import LeagueStandings from "../components/LeagueStandings";
 
 function Standings() {
@@ -9,7 +8,7 @@ function Standings() {
         <p>View the current league table and team rankings.</p>
       </div>
 
-      <LeagueStandings />
+      <LeagueStandings fullTable/>
     </div>
   );
 }

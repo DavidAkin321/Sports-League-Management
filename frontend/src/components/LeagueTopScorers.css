@@ -1,0 +1,58 @@
+/* Top Scorers */
+
+.top-scorers-section {
+  width: 100%;
+}
+
+.top-scorers-section .standings-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.top-scorers-section .standings-table th,
+.top-scorers-section .standings-table td {
+  padding: 16px;
+  text-align: left;
+}
+
+.top-scorers-section .standings-table tbody tr {
+  transition: background 0.2s ease;
+}
+
+.top-scorers-section .standings-table tbody tr:hover {
+  background: rgba(139, 92, 246, 0.08);
+}
+
+/* Top three positions */
+
+.top-scorers-section .standings-table tbody tr:nth-child(1) td:first-child {
+  color: #fbbf24;
+  font-weight: 800;
+}
+
+.top-scorers-section .standings-table tbody tr:nth-child(2) td:first-child {
+  color: #cbd5e1;
+  font-weight: 800;
+}
+
+.top-scorers-section .standings-table tbody tr:nth-child(3) td:first-child {
+  color: #cd7f32;
+  font-weight: 800;
+}
+
+/* Goals column */
+
+.top-scorers-section .standings-points {
+  font-weight: 800;
+  color: var(--accent, #a78bfa);
+}
+
+/* Responsive table */
+
+@media (max-width: 600px) {
+  .top-scorers-section .standings-table th,
+  .top-scorers-section .standings-table td {
+    padding: 12px 8px;
+    font-size: 13px;
+  }
+}

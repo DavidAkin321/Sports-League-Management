@@ -2,30 +2,56 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../services/api";
 
-function LeagueStandings() {
+function LeagueStandings({ fullTable = false }) {
+  const [leagues, setLeagues] = useState([]);
+  const [selectedLeagueId, setSelectedLeagueId] = useState("");
   const [standings, setStandings] = useState([]);
   const [leagueName, setLeagueName] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [userTeamIds, setUserTeamIds] = useState(new Set());
 
-  // Current league ID
-  const leagueId = "d21b7260-5ee0-4b8b-9b21-05f28f9534d4";
-
+  // Fetch all available leagues
   useEffect(() => {
+    const fetchLeagues = async () => {
+      try {
+        const response = await api.get("/league");
+
+        const availableLeagues = response.data.leagues;
+
+        setLeagues(availableLeagues);
+
+        if (availableLeagues.length > 0) {
+          setSelectedLeagueId(availableLeagues[0].id);
+        } else {
+          setLoading(false);
+        }
+      } catch (error) {
+        console.error("Error fetching leagues:", error);
+        setError("Unable to load leagues.");
+        setLoading(false);
+      }
+    };
+
+    fetchLeagues();
+  }, []);
+
+  // Fetch standings whenever the selected league changes
+  useEffect(() => {
+    if (!selectedLeagueId) return;
+
     const fetchStandings = async () => {
       try {
         setLoading(true);
         setError("");
 
-        // Fetch standings, league teams and the user's teams
         const [
           standingsResponse,
           teamsResponse,
           myTeamsResponse,
         ] = await Promise.all([
-          api.get(`/league/${leagueId}/standings`),
-          api.get(`/league/${leagueId}/teams`),
+          api.get(`/league/${selectedLeagueId}/standings`),
+          api.get(`/league/${selectedLeagueId}/teams`),
           api.get("/team/my-teams"),
         ]);
 
@@ -33,17 +59,14 @@ function LeagueStandings() {
         const leagueTeams = teamsResponse.data.teams;
         const myTeams = myTeamsResponse.data.data.teams;
 
-        // Match team IDs to their actual names
         const teamMap = new Map(
           leagueTeams.map((team) => [team.id, team.name])
         );
 
-        // Identify the logged-in user's teams
         const currentUserTeamIds = new Set(
           myTeams.map((team) => team.id)
         );
 
-        // Combine the standings data with the team names
         const formattedStandings = leagueStandings.map(
           (team, index) => ({
             position: index + 1,
@@ -53,6 +76,9 @@ function LeagueStandings() {
             wins: team.won,
             draws: team.drawn,
             losses: team.lost,
+            goalsFor: team.goalsFor,
+            goalsAgainst: team.goalsAgainst,
+            goalDifference: team.goalDifference,
             points: team.points,
           })
         );
@@ -70,19 +96,39 @@ function LeagueStandings() {
     };
 
     fetchStandings();
-  }, []);
+  }, [selectedLeagueId]);
 
   return (
-    <section className="league-standings">
+    <section
+      className={`league-standings ${fullTable ? "full-standings" : ""}`}
+    >
       <div className="section-heading">
         <div>
-          <h2>League Standings</h2>
+          <h2>{fullTable ? "League Table" : "League Standings"}</h2>
           <p>Current {leagueName || "league"} table</p>
         </div>
 
-        <Link to="/standings" className="view-all-btn">
-          Full table
-        </Link>
+        {!fullTable && (
+          <Link to="/standings" className="view-all-btn">
+            Full table
+          </Link>
+        )}
+      </div>
+
+      <div className="league-selector">
+        <label htmlFor="league-select">Select league:</label>
+
+        <select
+          id="league-select"
+          value={selectedLeagueId}
+          onChange={(event) => setSelectedLeagueId(event.target.value)}
+        >
+          {leagues.map((league) => (
+            <option key={league.id} value={league.id}>
+              {league.name} ({league.season})
+            </option>
+          ))}
+        </select>
       </div>
 
       <div className="standings-table-wrapper">
@@ -102,6 +148,15 @@ function LeagueStandings() {
                 <th>W</th>
                 <th>D</th>
                 <th>L</th>
+
+                {fullTable && (
+                  <>
+                    <th>GF</th>
+                    <th>GA</th>
+                    <th>GD</th>
+                  </>
+                )}
+
                 <th>Pts</th>
               </tr>
             </thead>
@@ -117,16 +172,21 @@ function LeagueStandings() {
                   }
                 >
                   <td>{team.position}</td>
-                  <td className="standings-team-name">
-                    {team.team}
-                  </td>
+                  <td className="standings-team-name">{team.team}</td>
                   <td>{team.played}</td>
                   <td>{team.wins}</td>
                   <td>{team.draws}</td>
                   <td>{team.losses}</td>
-                  <td className="standings-points">
-                    {team.points}
-                  </td>
+
+                  {fullTable && (
+                    <>
+                      <td>{team.goalsFor}</td>
+                      <td>{team.goalsAgainst}</td>
+                      <td>{team.goalDifference}</td>
+                    </>
+                  )}
+
+                  <td className="standings-points">{team.points}</td>
                 </tr>
               ))}
             </tbody>

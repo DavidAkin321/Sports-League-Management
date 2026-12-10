@@ -28,6 +28,7 @@ function DashboardLayout() {
           <NavLink to="/fixtures">Fixtures</NavLink>
           <NavLink to="/results">Results</NavLink>
           <NavLink to="/standings">Standings</NavLink>
+          <NavLink to="/top-scorers">Top Scorers</NavLink>
         </nav>
 
         <div className="sidebar-user">
